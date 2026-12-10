@@ -56,12 +56,29 @@ async function deeraAskAI(){
  try{const r=await deeraRequest('/api/ai/chat',{method:'POST',body:JSON.stringify({message,businessContext:deeraBusinessSummary()})});if(pending)pending.remove();deeraChatLine('ai',r.answer||'لم يصل رد من الخادم.')}
  catch(e){if(pending)pending.remove();deeraChatLine('ai','تعذر تنفيذ الطلب: '+e.message)}
 }
-async function deeraCheckShipping(){
- deeraSetState('deeraShippingState','جارٍ فحص حالة الربط...');
- try{const r=await deeraRequest('/api/shipping/status');deeraSetState('deeraShippingState',r.message||'تم الاتصال بمزود الشحن.')}
- catch(e){deeraSetState('deeraShippingState','حالة الربط: '+e.message)}
+const DEERA_COURIERS_KEY='deera_couriers_v1';
+function deeraCouriers(){try{return JSON.parse(localStorage.getItem(DEERA_COURIERS_KEY)||'[]')}catch(e){return []}}
+function deeraRenderCouriers(){
+ const host=document.getElementById('courierList');if(!host)return;
+ const list=deeraCouriers();
+ if(!list.length){host.innerHTML='<div class="empty">لم تضف شركات شحن حتى الآن.</div>';return}
+ host.innerHTML='';
+ list.forEach((item,index)=>{
+  const card=document.createElement('div');card.className='invoice-card';
+  const info=document.createElement('div');const name=document.createElement('b');name.textContent=item.name;
+  const note=document.createElement('div');note.className='muted';note.textContent=item.notes||'لم يتم إعداد API بعد';
+  info.append(name,note);
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{const next=deeraCouriers();next.splice(index,1);localStorage.setItem(DEERA_COURIERS_KEY,JSON.stringify(next));deeraRenderCouriers()};
+  card.append(info,del);host.append(card);
+ });
 }
-document.addEventListener('DOMContentLoaded',()=>{
- const url=document.getElementById('deeraApiUrl');if(url)url.value=deeraApiBase();
- const token=document.getElementById('deeraAppToken');if(token)token.placeholder=deeraToken()?'رمز محفوظ على الهاتف — اتركه فارغاً':'أدخل رمز اتصال الخادم';
-});
+function deeraAddCourier(){
+ const name=(document.getElementById('courierName').value||'').trim();
+ const notes=(document.getElementById('courierNotes').value||'').trim();
+ if(!name){deeraSetState('deeraShippingState','اكتب اسم شركة الشحن أولاً.');return}
+ const list=deeraCouriers();if(list.some(x=>x.name.toLowerCase()===name.toLowerCase())){deeraSetState('deeraShippingState','الشركة موجودة بالفعل في القائمة.');return}
+ list.push({id:'courier_'+Date.now(),name,notes,apiStatus:'not_connected'});
+ localStorage.setItem(DEERA_COURIERS_KEY,JSON.stringify(list));
+ document.getElementById('courierName').value='';document.getElementById('courierNotes').value='';
+ deeraRenderCouriers();deeraSetState('deeraShippingState','تمت إضافة الشركة لقائمة الاختيارات. الربط التشغيلي يحتاج API رسمي لهذه الشركة.');
+}
