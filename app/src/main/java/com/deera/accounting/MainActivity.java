@@ -15,6 +15,14 @@ import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import android.util.Base64;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import java.io.OutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -25,7 +33,55 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> uploadCallback;
     private static final int FILE_CHOOSER_REQUEST = 4102;
 
+    private static final String SECRET_ALIAS = "deera_api_secret_v1";
+    private SecretKey getSecretKey() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (store.containsAlias(SECRET_ALIAS)) return (SecretKey) store.getKey(SECRET_ALIAS, null);
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(SECRET_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true).build());
+        return generator.generateKey();
+    }
+
     public class AndroidBridge {
+        @JavascriptInterface
+        public boolean saveSecret(String key, String value) {
+            if (!"api_token".equals(key) || value == null || value.length() > 2048) return false;
+            try {
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.ENCRYPT_MODE, getSecretKey());
+                byte[] encrypted = cipher.doFinal(value.getBytes("UTF-8"));
+                byte[] iv = cipher.getIV();
+                byte[] payload = new byte[iv.length + encrypted.length];
+                System.arraycopy(iv, 0, payload, 0, iv.length);
+                System.arraycopy(encrypted, 0, payload, iv.length, encrypted.length);
+                getSharedPreferences("deera_secure", MODE_PRIVATE).edit()
+                        .putString(key, Base64.encodeToString(payload, Base64.NO_WRAP)).apply();
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public String getSecret(String key) {
+            if (!"api_token".equals(key)) return "";
+            try {
+                String stored = getSharedPreferences("deera_secure", MODE_PRIVATE).getString(key, "");
+                if (stored.isEmpty()) return "";
+                byte[] payload = Base64.decode(stored, Base64.DEFAULT);
+                if (payload.length <= 12) return "";
+                byte[] iv = new byte[12], encrypted = new byte[payload.length - 12];
+                System.arraycopy(payload, 0, iv, 0, 12);
+                System.arraycopy(payload, 12, encrypted, 0, encrypted.length);
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), new GCMParameterSpec(128, iv));
+                return new String(cipher.doFinal(encrypted), "UTF-8");
+            } catch (Exception e) { return ""; }
+        }
+
         @JavascriptInterface
         public void savePng(String dataUrl, String fileName) {
             try {
