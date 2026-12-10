@@ -88,3 +88,45 @@ document.addEventListener('DOMContentLoaded',()=>{
  const token=document.getElementById('deeraAppToken');if(token)token.placeholder=deeraToken()?'رمز محفوظ على الهاتف — اتركه فارغاً':'أدخل رمز اتصال الخادم';
  deeraRenderCouriers();
 });
+
+
+// Account login and versioned offline-first snapshot sync.
+const DEERA_SYNC_VERSION_KEY='deera_sync_version_v1';
+async function deeraLogin(){
+ const email=(document.getElementById('deeraLoginEmail').value||'').trim();
+ const password=document.getElementById('deeraLoginPassword').value||'';
+ if(!email||!password){deeraSetState('deeraSyncState','أدخل البريد الإلكتروني وكلمة المرور.');return}
+ deeraSetState('deeraSyncState','جارٍ تسجيل الدخول...');
+ try{
+  const r=await fetch(deeraApiBase()+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const body=await r.json();if(!r.ok)throw new Error(body.error||'تعذر تسجيل الدخول');
+  let saved=false;try{if(window.AndroidBridge&&AndroidBridge.saveSecret)saved=AndroidBridge.saveSecret('api_token',body.token)}catch(e){}
+  if(!saved){deeraSessionToken=body.token;deeraSetState('deeraSyncState','تم تسجيل الدخول لهذه الجلسة فقط. فعّل التخزين الآمن بتثبيت التطبيق الرسمي.');}
+  else deeraSetState('deeraSyncState','تم تسجيل الدخول بنجاح. يمكنك مزامنة بيانات النشاط.');
+  document.getElementById('deeraLoginPassword').value='';
+ }catch(e){deeraSetState('deeraSyncState','فشل تسجيل الدخول: '+e.message)}
+}
+async function deeraSyncPush(){
+ if(!deeraToken()){deeraSetState('deeraSyncState','سجّل الدخول أولاً.');return}
+ deeraSetState('deeraSyncState','جارٍ رفع نسخة البيانات...');
+ try{
+  const baseVersion=Number(localStorage.getItem(DEERA_SYNC_VERSION_KEY)||0);
+  const r=await deeraRequest('/api/sync',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseVersion,payload:data})});
+  localStorage.setItem(DEERA_SYNC_VERSION_KEY,String(r.version));
+  deeraSetState('deeraSyncState','تم رفع البيانات بنجاح. إصدار المزامنة: '+r.version);
+ }catch(e){deeraSetState('deeraSyncState',e.message.includes('sync_conflict')?'يوجد إصدار أحدث على الخادم. استورد بيانات الخادم أو راجع التعارض قبل الرفع.':'تعذر رفع البيانات: '+e.message)}
+}
+async function deeraSyncPull(){
+ if(!deeraToken()){deeraSetState('deeraSyncState','سجّل الدخول أولاً.');return}
+ if(!confirm('سيتم استبدال بيانات هذا الهاتف بالنسخة الموجودة على الخادم. هل أنشأت نسخة احتياطية محلية وتريد المتابعة؟'))return;
+ deeraSetState('deeraSyncState','جارٍ تحميل نسخة الخادم...');
+ try{
+  const r=await deeraRequest('/api/sync');
+  if(!r.payload){deeraSetState('deeraSyncState','لا توجد نسخة على الخادم بعد. استخدم رفع بيانات هذا الهاتف لأول مرة.');return}
+  localStorage.setItem(KEY,JSON.stringify(r.payload));
+  localStorage.setItem(DEERA_SYNC_VERSION_KEY,String(r.version));
+  data={...data,...r.payload,brand:{...data.brand,...(r.payload.brand||{})}};
+  renderAll();fillBrand();
+  deeraSetState('deeraSyncState','تم استيراد نسخة الخادم. الإصدار: '+r.version);
+ }catch(e){deeraSetState('deeraSyncState','تعذر استيراد البيانات: '+e.message)}
+}
