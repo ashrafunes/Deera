@@ -182,14 +182,19 @@ label{font-size:14px;margin:12px 0 4px}
   <label>اكتب سؤالك</label><textarea id="deeraAiMessage" rows="2" placeholder="مثلاً: اعرض ملخص المبيعات والتحصيل والمتبقي"></textarea>
   <button class="primary" style="margin-top:10px;width:100%" onclick="deeraAskAI()">إرسال إلى Deera AI</button>
  </div>
- <div class="section-title">شركات الشحن</div>
+ <div class="section-title">شركات الشحن والتوصيل</div>
  <div class="panel">
-  <div class="row"><div><b>Pro Zone</b><div class="muted">مزود الشحن الأول</div></div><div style="text-align:left"><span class="badge" id="prozoneStatus">بانتظار تفعيل API</span></div></div>
-  <p class="muted">تم تجهيز نقطة الاتصال الآمنة، لكن إنشاء الشحنات والتتبع والمرتجعات والتحصيل لن يعمل فعلياً إلا بعد توفير وثائق API الرسمية وتفعيل صلاحية حساب التاجر.</p>
-  <button class="secondary" onclick="deeraCheckShipping()">فحص جاهزية ربط الشحن</button>
-  <div id="deeraShippingState" class="muted" style="margin-top:10px">لم يتم تفعيل الربط بعد.</div>
-  <hr><b>العمليات المستهدفة بعد تفعيل API</b>
-  <ul style="line-height:1.9;padding-right:20px"><li>إنشاء شحنة من الفاتورة وبيانات العميل.</li><li>حفظ رقم التتبع ومتابعة حالة الشحنة.</li><li>تسجيل فشل التسليم والمرتجعات وربطها بالمخزون.</li><li>مطابقة تحصيلات الشحن مع حسابات العملاء.</li></ul>
+  <b>منظومة شحن مفتوحة</b>
+  <p class="muted">Deera مش مرتبط بشركة واحدة. تقدر تضيف شركات شحن مختلفة، وكل شركة يكون لها إعدادات وربط مستقل حسب الـ API الرسمي المتاح منها. لا توجد شعارات أو أفضلية لشركة بعينها.</p>
+  <label>اسم شركة الشحن</label><input id="courierName" placeholder="اكتب اسم الشركة">
+  <label>ملاحظات الربط (اختياري)</label><input id="courierNotes" placeholder="مثلاً: حساب تاجر / API قيد التفعيل">
+  <button class="primary" style="margin-top:12px;width:100%" onclick="deeraAddCourier()">＋ إضافة شركة شحن</button>
+  <div id="courierList" style="margin-top:14px"></div>
+  <hr>
+  <b>وظائف الربط المستهدفة لكل شركة</b>
+  <ul style="line-height:1.9;padding-right:20px"><li>إصدار شحنة مباشرة من الفاتورة.</li><li>تتبع الشحنة وتحديث حالتها.</li><li>إدارة الإلغاء وفشل التسليم والمرتجعات.</li><li>متابعة التحصيلات ومطابقتها مع الحسابات.</li></ul>
+  <p class="muted">إضافة اسم الشركة تحفظها في قائمة الاختيارات فقط. التشغيل الفعلي يتطلب API رسمي لكل شركة وتخزين بيانات الدخول على الخادم بشكل آمن، وليس داخل التطبيق.</p>
+  <div id="deeraShippingState" class="muted">لم يتم إعداد أي تكامل فعلي بعد.</div>
  </div>
  <div class="section-title">المزامنة والنسخ الاحتياطي</div>
  <div class="panel">
