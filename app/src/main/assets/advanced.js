@@ -5,14 +5,21 @@ function deeraToken(){try{if(window.AndroidBridge&&AndroidBridge.getSecret){retu
 function deeraSetState(id,msg){const e=document.getElementById(id);if(e)e.textContent=msg}
 function deeraHeaders(){const token=deeraToken();return {'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}}
 function deeraSaveConnection(){
- const url=(document.getElementById('deeraApiUrl').value||'').trim().replace(/\/+$/,'');
+ const url=(document.getElementById('deeraApiUrl').value||'').trim().replace(/\\/+$/,'');
  const token=(document.getElementById('deeraAppToken').value||'').trim();
  if(url&&!/^https:\/\//i.test(url)){deeraSetState('deeraConnectionState','يجب استخدام رابط HTTPS آمن.');return}
  if(!url){deeraSetState('deeraConnectionState','أدخل رابط الخادم أولاً.');return}
  localStorage.setItem(DEERA_API_KEY,url);
- if(token){deeraSessionToken=token;try{if(window.AndroidBridge&&AndroidBridge.saveSecret){const saved=AndroidBridge.saveSecret('api_token',token);if(saved)deeraSessionToken='';else deeraSetState('deeraConnectionState','تعذر حفظ الرمز المشفر؛ سيظل متاحاً لهذه الجلسة فقط.')}}catch(e){deeraSetState('deeraConnectionState','سيظل الرمز متاحاً لهذه الجلسة فقط.')}}
+ let tokenNote='';
+ if(token){
+  deeraSessionToken=token;
+  let saved=false;
+  try{if(window.AndroidBridge&&AndroidBridge.saveSecret)saved=AndroidBridge.saveSecret('api_token',token)}catch(e){}
+  if(saved){deeraSessionToken='';tokenNote=' وتم حفظ رمز الاتصال مشفراً على الهاتف.'}
+  else{tokenNote=' الرمز متاح لهذه الجلسة فقط؛ لم ينجح التخزين الآمن.'}
+ }
  document.getElementById('deeraAppToken').value='';
- deeraSetState('deeraConnectionState','تم حفظ إعدادات الاتصال. اختبر الاتصال للتأكد من جاهزية الخادم.');
+ deeraSetState('deeraConnectionState','تم حفظ إعدادات الاتصال.'+tokenNote+' اختبر الاتصال للتأكد من جاهزية الخادم.');
 }
 async function deeraRequest(path,options={}){
  const base=deeraApiBase();if(!base)throw new Error('أدخل رابط الخادم واحفظه أولاً.');
