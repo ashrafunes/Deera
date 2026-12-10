@@ -1,6 +1,10 @@
 package com.deera.accounting;
 
-import android.app.Activity;\nimport android.content.Context;\nimport android.print.PrintManager;\nimport android.print.PrintDocumentAdapter;\nimport android.print.PrintAttributes;
+import android.app.Activity;
+import android.content.Context;
+import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintAttributes;
 import android.os.Bundle;
 import android.os.Build;
 import android.content.Intent;
