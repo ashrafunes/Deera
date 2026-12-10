@@ -21,7 +21,7 @@ const appToken = process.env.DEERA_APP_TOKEN || '';
 app.disable('x-powered-by');
 app.use(helmet());
 const allowedOrigins=(process.env.ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean);
-app.use(cors({ origin:(origin,callback)=>callback(null,!origin||allowedOrigins.includes(origin)), methods:['GET','POST','PUT','OPTIONS'], allowedHeaders:['Content-Type','Authorization'] }));
+app.use(cors({ origin:(origin,callback)=>callback(null,!origin||origin==='null'||allowedOrigins.includes(origin)), methods:['GET','POST','PUT','OPTIONS'], allowedHeaders:['Content-Type','Authorization'] }));
 app.use(express.json({ limit:'2mb' }));
 app.use('/api/', rateLimit({ windowMs:60_000, limit:60, standardHeaders:'draft-7', legacyHeaders:false }));
 
