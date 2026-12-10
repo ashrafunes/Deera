@@ -20,7 +20,8 @@ const appToken = process.env.DEERA_APP_TOKEN || '';
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: (process.env.ALLOWED_ORIGINS || '').split(',').map(x=>x.trim()).filter(Boolean), methods:['GET','POST','OPTIONS'], allowedHeaders:['Content-Type','Authorization'] }));
+const allowedOrigins=(process.env.ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean);
+app.use(cors({ origin:(origin,callback)=>callback(null,!origin||allowedOrigins.includes(origin)), methods:['GET','POST','PUT','OPTIONS'], allowedHeaders:['Content-Type','Authorization'] }));
 app.use(express.json({ limit:'2mb' }));
 app.use('/api/', rateLimit({ windowMs:60_000, limit:60, standardHeaders:'draft-7', legacyHeaders:false }));
 
@@ -137,12 +138,25 @@ app.post('/api/ai/chat',auth,async(req,res)=>{
  }
  const context=JSON.stringify(summarize(snapshot)).slice(0,10000);
  try{
-  const response=await openai.responses.create({
-   model:process.env.OPENAI_MODEL||'gpt-4.1-mini',
-   instructions:'أنت Deera AI، مساعد إداري باللغة العربية المصرية. اعتمد فقط على بيانات Deera المقدمة. لا تخترع أرقاماً. يمكنك قراءة الملخص والمخزون عبر الأدوات. لا تنفذ أي تغيير أو عملية مالية أو شحن؛ جهّز اقتراحاً فقط واطلب موافقة صريحة داخل التطبيق قبل أي إجراء.',
-   tools:aiTools,
-   input:'ملخص النشاط الحالي: '+context+'\\nسؤال المستخدم: '+message
-  });
+  const instructions='أنت Deera AI، مساعد إداري باللغة العربية المصرية. اعتمد فقط على بيانات Deera المقدمة. لا تخترع أرقاماً. استخدم أدوات القراءة عند الحاجة. لا تنفذ أي تغيير أو عملية مالية أو شحن؛ جهّز اقتراحاً فقط واطلب موافقة صريحة داخل التطبيق قبل أي إجراء.';
+  let response=await openai.responses.create({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions,tools:aiTools,input:'ملخص النشاط الحالي: '+context+'\\nسؤال المستخدم: '+message});
+  for(let turn=0;turn<3;turn++){
+   const calls=(response.output||[]).filter(item=>item.type==='function_call');
+   if(!calls.length)break;
+   const outputs=[];
+   for(const call of calls){
+    let result={error:'unsupported_tool'};
+    try{
+     if(call.name==='get_business_summary')result=summarize(snapshot);
+     if(call.name==='find_low_stock_items'){
+      const items=Array.isArray(snapshot.items)?snapshot.items:[];
+      result={items:items.filter(item=>Number.isFinite(Number(item.quantity))&&Number(item.quantity)<=Number(item.minStock??0)).map(item=>({name:item.name,quantity:Number(item.quantity),minimum:Number(item.minStock??0)}))};
+     }
+    }catch{result={error:'tool_execution_failed'}}
+    outputs.push({type:'function_call_output',call_id:call.call_id,output:JSON.stringify(result)});
+   }
+   response=await openai.responses.create({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions,tools:aiTools,input:outputs,previous_response_id:response.id});
+  }
   res.json({answer:response.output_text||'لم أتمكن من تكوين رد واضح.'});
  }catch(e){console.error('AI failed',e?.message||e);fail(res,'ai_request_failed',502)}
 });
