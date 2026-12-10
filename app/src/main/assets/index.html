@@ -165,12 +165,45 @@ label{font-size:14px;margin:12px 0 4px}
 </section>
 
 <section class="view" id="printView"><div id="receiptOutput"></div><div class="actions no-print"><button class="primary" onclick="saveInvoiceImage()">حفظ الفاتورة كصورة</button><button class="secondary" onclick="window.print()">طباعة حرارية</button><button class="secondary" onclick="showView('invoicesView')">رجوع</button></div></section>
+<section class="view" id="integrationsView">
+ <div class="section-title">Deera AI والربط الذكي</div>
+ <div class="panel">
+  <b>اتصال خادم Deera</b>
+  <p class="muted">الخادم وسيط آمن بين التطبيق وخدمات الذكاء الاصطناعي وشركات الشحن. لا تضع مفتاح OpenAI هنا.</p>
+  <label>رابط الخادم الآمن HTTPS</label><input id="deeraApiUrl" type="url" placeholder="https://api.your-domain.com">
+  <label>رمز اتصال التطبيق</label><input id="deeraAppToken" type="password" autocomplete="off" placeholder="يُحفظ مشفراً على الهاتف">
+  <div class="actions"><button class="primary" onclick="deeraSaveConnection()">حفظ الاتصال</button><button class="secondary" onclick="deeraCheckConnection()">اختبار الاتصال</button></div>
+  <div id="deeraConnectionState" class="muted" style="margin-top:10px">لم يتم اختبار الاتصال بعد.</div>
+ </div>
+ <div class="section-title">مساعد Deera AI</div>
+ <div class="panel">
+  <p class="muted">اسأل عن المبيعات والفواتير والمصروفات والأصناف. عند السؤال، يرسل التطبيق ملخص بيانات النشاط إلى خادمك.</p>
+  <div id="deeraChatLog" style="min-height:90px;max-height:280px;overflow:auto;background:#f7f8f6;border-radius:14px;padding:12px"><div class="muted">اختبر اتصال الخادم أولاً ثم ابدأ المحادثة.</div></div>
+  <label>اكتب سؤالك</label><textarea id="deeraAiMessage" rows="2" placeholder="مثلاً: اعرض ملخص المبيعات والتحصيل والمتبقي"></textarea>
+  <button class="primary" style="margin-top:10px;width:100%" onclick="deeraAskAI()">إرسال إلى Deera AI</button>
+ </div>
+ <div class="section-title">شركات الشحن</div>
+ <div class="panel">
+  <div class="row"><div><b>Pro Zone</b><div class="muted">مزود الشحن الأول</div></div><div style="text-align:left"><span class="badge" id="prozoneStatus">بانتظار تفعيل API</span></div></div>
+  <p class="muted">تم تجهيز نقطة الاتصال الآمنة، لكن إنشاء الشحنات والتتبع والمرتجعات والتحصيل لن يعمل فعلياً إلا بعد توفير وثائق API الرسمية وتفعيل صلاحية حساب التاجر.</p>
+  <button class="secondary" onclick="deeraCheckShipping()">فحص جاهزية ربط الشحن</button>
+  <div id="deeraShippingState" class="muted" style="margin-top:10px">لم يتم تفعيل الربط بعد.</div>
+  <hr><b>العمليات المستهدفة بعد تفعيل API</b>
+  <ul style="line-height:1.9;padding-right:20px"><li>إنشاء شحنة من الفاتورة وبيانات العميل.</li><li>حفظ رقم التتبع ومتابعة حالة الشحنة.</li><li>تسجيل فشل التسليم والمرتجعات وربطها بالمخزون.</li><li>مطابقة تحصيلات الشحن مع حسابات العملاء.</li></ul>
+ </div>
+ <div class="section-title">المزامنة والنسخ الاحتياطي</div>
+ <div class="panel">
+  <p class="muted">التطبيق الحالي يحتفظ بالبيانات محلياً ويعمل دون إنترنت. المزامنة الآمنة بين الفروع والأجهزة تتطلب قاعدة بيانات مركزية وحسابات مستخدمين وصلاحيات وسجل تدقيق على الخادم؛ لم يتم تفعيلها قبل إعداد قاعدة البيانات والاستضافة.</p>
+  <button class="secondary" onclick="backupData()">تصدير نسخة احتياطية محلية الآن</button>
+ </div>
+</section>
 </main>
 <nav>
  <button class="active" data-view="homeView" onclick="showView('homeView')"><span>⌂</span>الرئيسية</button>
  <button data-view="newView" onclick="showView('newView')"><span>＋</span>فاتورة</button>
  <button data-view="invoicesView" onclick="showView('invoicesView')"><span>▤</span>الفواتير</button>
  <button data-view="brandView" onclick="showView('brandView')"><span>⚙</span>الإعدادات</button>
+ <button data-view="integrationsView" onclick="showView('integrationsView')"><span>✦</span>الربط وAI</button>
 </nav>
 <div id="toast"></div>
 <script>
@@ -236,4 +269,5 @@ function backupData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'app
 load();renderAll();fillBrand();addLine();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+<script src="advanced.js"></script>
 </body></html>
