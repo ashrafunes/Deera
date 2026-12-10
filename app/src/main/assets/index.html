@@ -137,7 +137,7 @@ label{font-size:14px;margin:12px 0 4px}
   <label>رقم الهاتف</label><input id="bizPhone" inputmode="tel" placeholder="رقم التواصل">
   <label>العنوان</label><input id="bizAddress" placeholder="عنوان النشاط">
   <label>الرقم الضريبي (اختياري)</label><input id="taxNo" placeholder="الرقم الضريبي">
-  <label>رسالة أسفل الفاتورة</label><input id="footerText" placeholder="شكراً لثقتكم بنا">
+  <label>رسالة أسفل الفاتورة</label><input id="footerText" placeholder="شكراً لثقتكم بنا"><label>لون الفاتورة</label><input id="invoiceColor" type="color" value="#123c30"><label>رمز QR اختياري</label><input id="bizQr" type="file" accept="image/*"><label><input id="showQr" type="checkbox" style="width:auto;min-height:0"> إظهار QR في الفاتورة</label><label><input id="showCustomer" type="checkbox" style="width:auto;min-height:0" checked> إظهار بيانات العميل</label><label><input id="showPhone" type="checkbox" style="width:auto;min-height:0" checked> إظهار بيانات التواصل</label><label><input id="showFooter" type="checkbox" style="width:auto;min-height:0" checked> إظهار عبارة التذييل</label><button class="secondary" onclick="resetInvoiceStyle()">استعادة التصميم الافتراضي</button>
   <div class="actions"><button class="primary" onclick="saveBrand()">حفظ بيانات المتجر</button><button class="secondary" onclick="previewReceipt()">معاينة فاتورة</button></div>
   <p class="muted">يمكنك تغيير الشعار واسم النشاط في أي وقت. الفواتير القديمة تحتفظ ببيانات الهوية وقت إصدارها.</p>
  </div>
@@ -164,7 +164,7 @@ label{font-size:14px;margin:12px 0 4px}
  </div>
 </section>
 
-<section class="view" id="printView"><div id="receiptOutput"></div><div class="actions no-print"><button class="primary" onclick="window.print()">طباعة الإيصال</button><button class="secondary" onclick="showView('invoicesView')">رجوع</button></div></section>
+<section class="view" id="printView"><div id="receiptOutput"></div><div class="actions no-print"><button class="primary" onclick="saveInvoiceImage()">حفظ الفاتورة كصورة</button><button class="secondary" onclick="window.print()">طباعة حرارية</button><button class="secondary" onclick="showView('invoicesView')">رجوع</button></div></section>
 </main>
 <nav>
  <button class="active" data-view="homeView" onclick="showView('homeView')"><span>⌂</span>الرئيسية</button>
@@ -175,7 +175,7 @@ label{font-size:14px;margin:12px 0 4px}
 <div id="toast"></div>
 <script>
 const KEY='deera_v1';
-let data={brand:{name:'Deera',phone:'',address:'',taxNo:'',footer:'شكراً لثقتكم بنا',logo:''},invoices:[],expenses:[],items:[]};
+let data={brand:{name:'Deera',phone:'',address:'',taxNo:'',footer:'شكراً لثقتكم بنا',logo:'',qr:'',invoiceColor:'#123c30',showQr:false,showCustomer:true,showPhone:true,showFooter:true},invoices:[],expenses:[],items:[]};
 let currentReceipt=null;
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)data={...data,...x,brand:{...data.brand,...(x.brand||{})}}}catch(e){}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
@@ -195,9 +195,38 @@ function renderInvoices(){let q=(document.getElementById('invoiceSearch')?.value
 function openReceipt(id){let inv=data.invoices.find(x=>x.id===id);if(!inv)return;currentReceipt=inv;document.getElementById('receiptOutput').innerHTML=receiptHTML(inv);showView('printView')}
 function previewReceipt(){let inv={id:'preview',no:'000001',date:englishDate(),customer:'عميل تجريبي',phone:'',lines:[{name:'صنف تجريبي',qty:1,price:100}],subtotal:100,discount:0,total:100,paid:100,notes:'',brand:{...data.brand}};document.getElementById('receiptOutput').innerHTML=receiptHTML(inv);showView('printView')}
 function receiptHTML(inv){let b=inv.brand||data.brand;return `<div class="receipt"><div class="center">${b.logo?`<img src="${b.logo}">`:'<div style="font-size:35px">🦌</div>'}<h2>${esc(b.name||'Deera')}</h2><div>${esc(b.address||'')}</div><div>${esc(b.phone||'')}</div>${b.taxNo?`<div>الرقم الضريبي: ${esc(b.taxNo)}</div>`:''}</div><hr><div>فاتورة رقم: <b>${esc(inv.no)}</b></div><div>التاريخ: ${esc(inv.date)}</div><div>العميل: ${esc(inv.customer)}</div>${inv.phone?`<div>الهاتف: ${esc(inv.phone)}</div>`:''}<table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${inv.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join('')}</tbody></table><div>الإجمالي قبل الخصم: ${money(inv.subtotal)}</div><div>الخصم: ${money(inv.discount)}</div><p class="total">صافي الفاتورة: ${money(inv.total)}</p><div>المدفوع: ${money(inv.paid)}</div><div>المتبقي: ${money(Math.max(0,inv.total-inv.paid))}</div>${inv.notes?`<p>ملاحظات: ${esc(inv.notes)}</p>`:''}<div class="foot">${esc(b.footer||'شكراً لثقتكم بنا')}</div></div>`}
-function fillBrand(){let b=data.brand;['bizName','bizPhone','bizAddress','taxNo','footerText'].forEach((id,i)=>document.getElementById(id).value=[b.name,b.phone,b.address,b.taxNo,b.footer][i]||'');document.getElementById('logoPreview').src=b.logo||'';document.getElementById('logoPreview').style.display=b.logo?'inline-block':'none';document.getElementById('logoPlaceholder').style.display=b.logo?'none':'block';document.getElementById('previewName').textContent=b.name||'Deera'}
-document.getElementById('bizLogo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(f.size>1500000){toast('حجم الشعار كبير؛ اختر صورة أقل من 1.5 ميجابايت');return}let r=new FileReader();r.onload=()=>{data.brand.logo=r.result;fillBrand()};r.readAsDataURL(f)});
-function saveBrand(){data.brand={...data.brand,name:document.getElementById('bizName').value.trim()||'Deera',phone:document.getElementById('bizPhone').value,address:document.getElementById('bizAddress').value,taxNo:document.getElementById('taxNo').value,footer:document.getElementById('footerText').value};persist();fillBrand();toast('تم حفظ هوية المتجر')}
+
+function saveInvoiceImage(){
+ const inv=currentReceipt;if(!inv){toast('لا توجد فاتورة');return}
+ const b=inv.brand||data.brand,W=1200,pad=55,rowH=64,head=360,table=78+inv.lines.length*rowH,tot=340,qrH=b.showQr&&b.qr?210:0,foot=b.showFooter!==false?90:25,H=pad*2+head+table+tot+qrH+foot;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),green=b.invoiceColor||'#123c30';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction='rtl';x.textBaseline='middle';
+ const text=(v,xx,yy,size=26,bold=false,align='right',color='#202b25')=>{x.font=(bold?'bold ':'')+size+'px Tahoma,Arial';x.fillStyle=color;x.textAlign=align;x.fillText(String(v??''),xx,yy)};
+ const rule=y=>{x.strokeStyle='#d9ded9';x.lineWidth=2;x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke()};
+ const box=(xx,yy,w,h,r,fill)=>{x.fillStyle=fill;x.beginPath();x.roundRect(xx,yy,w,h,r);x.fill()};
+ const draw=(src,xx,yy,w,h)=>new Promise(done=>{if(!src){done();return}const im=new Image();im.onload=()=>{const z=Math.min(w/im.width,h/im.height);x.drawImage(im,xx+(w-im.width*z)/2,yy+(h-im.height*z)/2,im.width*z,im.height*z);done()};im.onerror=done;im.src=src});
+ (async()=>{
+ let y=pad+10;await draw(b.logo,W/2-65,y,130,115);y+=125;text(b.name||'Deera',W/2,y,48,true,'center',green);y+=52;
+ if(b.address){text(b.address,W/2,y,22,false,'center');y+=34}if(b.phone){text(b.phone,W/2,y,22,false,'center');y+=34}
+ text('فاتورة مبيعات',W/2,y,32,true,'center',green);y+=52;rule(y);y+=40;
+ text('رقم الفاتورة: '+inv.no,W-pad,y,24,true);text('التاريخ: '+inv.date,pad,y,24,true,'left');y+=48;
+ if(b.showCustomer!==false)text('العميل: '+(inv.customer||'عميل نقدي'),W-pad,y,24,true);
+ if(inv.phone&&b.showPhone!==false)text('الهاتف: '+inv.phone,pad,y,22,false,'left');y+=45;
+ box(pad,y,W-pad*2,58,7,green);text('م',W-pad-24,y+29,22,true,'right','#fff');text('الصنف',W-pad-205,y+29,23,true,'right','#fff');text('الكمية',pad+555,y+29,22,true,'center','#fff');text('السعر',pad+350,y+29,22,true,'center','#fff');text('الإجمالي',pad+85,y+29,22,true,'center','#fff');y+=58;
+ inv.lines.forEach((it,i)=>{if(i%2===0)box(pad,y,W-pad*2,rowH,0,'#f7f8f6');text(i+1,W-pad-24,y+rowH/2,22);text(it.name,W-pad-205,y+rowH/2,23);text(it.qty,pad+555,y+rowH/2,22,false,'center');text(money(it.price).replace(' ج.م',''),pad+350,y+rowH/2,21,false,'center');text(money(it.qty*it.price).replace(' ج.م',''),pad+85,y+rowH/2,21,true,'center');rule(y+rowH);y+=rowH});
+ y+=28;const totals=[['الإجمالي قبل الخصم',money(inv.subtotal)],['الخصم',money(inv.discount)],['إجمالي الفاتورة',money(inv.total)],['المدفوع',money(inv.paid)],['الحساب الحالي',money(Math.max(0,inv.total-inv.paid))]];
+ totals.forEach((v,i)=>{const yy=y+i*57;box(W/2-320,yy,640,49,7,i===4?green:'#f0f2f0');text(v[0],W/2+285,yy+24,22,true,'right',i===4?'#fff':'#202b25');text(v[1],W/2-285,yy+24,22,true,'left',i===4?'#fff':'#202b25')});y+=totals.length*57+22;
+ if(b.showQr&&b.qr){await draw(b.qr,W/2-65,y,130,130);y+=145;text('رمز QR',W/2,y,21,false,'center');y+=30}
+ if(b.showFooter!==false&&b.footer)text(b.footer,W/2,y,23,true,'center',green);
+ const uri=c.toDataURL('image/png');
+ if(window.AndroidBridge&&AndroidBridge.savePng){AndroidBridge.savePng(uri,'Deera-Invoice-'+inv.no+'.png');toast('تم حفظ الصورة في الهاتف')}
+ else{const a=document.createElement('a');a.href=uri;a.download='Deera-Invoice-'+inv.no+'.png';a.click();toast('تم تجهيز صورة الفاتورة')}
+ })().catch(()=>toast('تعذر إنشاء الصورة'));
+}
+
+function fillBrand(){let b=data.brand;['bizName','bizPhone','bizAddress','taxNo','footerText'].forEach((id,i)=>document.getElementById(id).value=[b.name,b.phone,b.address,b.taxNo,b.footer][i]||'');document.getElementById('logoPreview').src=b.logo||'';document.getElementById('logoPreview').style.display=b.logo?'inline-block':'none';document.getElementById('logoPlaceholder').style.display=b.logo?'none':'block';document.getElementById('previewName').textContent=b.name||'Deera';document.getElementById('invoiceColor').value=b.invoiceColor||'#123c30';document.getElementById('showQr').checked=!!b.showQr;document.getElementById('showCustomer').checked=b.showCustomer!==false;document.getElementById('showPhone').checked=b.showPhone!==false;document.getElementById('showFooter').checked=b.showFooter!==false}
+function bindImageUpload(id,key){document.getElementById(id).addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(f.size>1800000){toast('حجم الصورة كبير؛ اختر صورة أقل من 1.8 ميجابايت');return}let r=new FileReader();r.onload=()=>{data.brand[key]=r.result;fillBrand();toast('تم تحميل الصورة')};r.readAsDataURL(f)})}bindImageUpload('bizLogo','logo');bindImageUpload('bizQr','qr');
+function saveBrand(){data.brand={...data.brand,name:document.getElementById('bizName').value.trim()||'Deera',phone:document.getElementById('bizPhone').value,address:document.getElementById('bizAddress').value,taxNo:document.getElementById('taxNo').value,footer:document.getElementById('footerText').value,invoiceColor:document.getElementById('invoiceColor').value,showQr:document.getElementById('showQr').checked,showCustomer:document.getElementById('showCustomer').checked,showPhone:document.getElementById('showPhone').checked,showFooter:document.getElementById('showFooter').checked};persist();fillBrand();toast('تم حفظ هوية المتجر والتخصيص')}function resetInvoiceStyle(){data.brand.invoiceColor='#123c30';data.brand.showQr=false;data.brand.showCustomer=true;data.brand.showPhone=true;data.brand.showFooter=true;fillBrand();toast('تمت استعادة الإعدادات الافتراضية')}
 function saveExpense(){let name=document.getElementById('expenseName').value.trim(),amount=Number(document.getElementById('expenseAmount').value);if(!name||amount<=0){toast('أدخل البيان والمبلغ');return}data.expenses.push({name,amount,date:document.getElementById('expenseDate').value||new Date().toISOString().slice(0,10)});persist();document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';toast('تم حفظ المصروف')}
 function renderExpenses(){let e=document.getElementById('expenseList');if(e)e.innerHTML=data.expenses.slice().reverse().map(x=>`<div class="invoice-card"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.date)}</div></div><b>${money(x.amount)}</b></div>`).join('')||'<div class="empty">لا توجد مصروفات</div>'}
 function saveItem(){let name=document.getElementById('itemName').value.trim(),price=Number(document.getElementById('itemPrice').value);if(!name||price<0){toast('أدخل اسم الصنف والسعر');return}data.items.push({name,price});persist();document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';toast('تمت إضافة الصنف')}
