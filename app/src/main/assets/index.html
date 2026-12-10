@@ -175,6 +175,14 @@ label{font-size:14px;margin:12px 0 4px}
   <div class="actions"><button class="primary" onclick="deeraSaveConnection()">حفظ الاتصال</button><button class="secondary" onclick="deeraCheckConnection()">اختبار الاتصال</button></div>
   <div id="deeraConnectionState" class="muted" style="margin-top:10px">لم يتم اختبار الاتصال بعد.</div>
  </div>
+ <div class="section-title">حساب النشاط والمزامنة</div>
+ <div class="panel">
+  <p class="muted">سجّل الدخول بحساب النشاط للحصول على مزامنة مركزية. يعمل التطبيق محلياً عند انقطاع الإنترنت. لا تضع كلمة المرور أو مفاتيح الخدمات في GitHub.</p>
+  <label>البريد الإلكتروني</label><input id="deeraLoginEmail" type="email" autocomplete="username" placeholder="name@example.com">
+  <label>كلمة المرور</label><input id="deeraLoginPassword" type="password" autocomplete="current-password" placeholder="كلمة مرور الحساب">
+  <div class="actions"><button class="primary" onclick="deeraLogin()">تسجيل الدخول</button><button class="secondary" onclick="deeraSyncPull()">استيراد نسخة الخادم</button><button class="secondary" onclick="deeraSyncPush()">رفع بيانات هذا الهاتف</button></div>
+  <div id="deeraSyncState" class="muted" style="margin-top:10px">لم يتم تسجيل الدخول بعد.</div>
+ </div>
  <div class="section-title">مساعد Deera AI</div>
  <div class="panel">
   <p class="muted">اسأل عن المبيعات والفواتير والمصروفات والأصناف. عند السؤال، يرسل التطبيق ملخص بيانات النشاط إلى خادمك.</p>
