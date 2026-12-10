@@ -30,7 +30,7 @@ async function deeraRequest(path,options={}){
 }
 async function deeraCheckConnection(){
  deeraSetState('deeraConnectionState','جارٍ اختبار الاتصال...');
- try{const r=await fetch(deeraApiBase()+'/health');if(!r.ok)throw new Error('HTTP '+r.status);const x=await r.json();deeraSetState('deeraConnectionState','الخادم متصل. الذكاء الاصطناعي: '+(x.aiConfigured?'جاهز':'مفتاح OpenAI غير مضاف للخادم')+' — Pro Zone: '+(x.proZoneConfigured?'تم ضبط بيانات API':'بانتظار إعداد API الرسمي'))}
+ try{const r=await fetch(deeraApiBase()+'/health');if(!r.ok)throw new Error('HTTP '+r.status);const x=await r.json();deeraSetState('deeraConnectionState','الخادم متصل. الذكاء الاصطناعي: '+(x.aiConfigured?'جاهز':'مفتاح OpenAI غير مضاف للخادم')+' — شركات الشحن: '+(x.shippingProvidersConfigured?'توجد إعدادات على الخادم':'لم يتم إعداد شركات بعد'))}
  catch(e){deeraSetState('deeraConnectionState','تعذر الاتصال: '+e.message)}
 }
 function deeraBusinessSummary(){
@@ -82,3 +82,9 @@ function deeraAddCourier(){
  document.getElementById('courierName').value='';document.getElementById('courierNotes').value='';
  deeraRenderCouriers();deeraSetState('deeraShippingState','تمت إضافة الشركة لقائمة الاختيارات. الربط التشغيلي يحتاج API رسمي لهذه الشركة.');
 }
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const url=document.getElementById('deeraApiUrl');if(url)url.value=deeraApiBase();
+ const token=document.getElementById('deeraAppToken');if(token)token.placeholder=deeraToken()?'رمز محفوظ على الهاتف — اتركه فارغاً':'أدخل رمز اتصال الخادم';
+ deeraRenderCouriers();
+});
