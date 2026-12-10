@@ -26,7 +26,7 @@ app.get('/health', (_req, res) => res.json({
   ok: true,
   service: 'Deera API',
   aiConfigured: Boolean(openai),
-  proZoneConfigured: Boolean(process.env.PROZONE_API_BASE_URL && process.env.PROZONE_API_TOKEN)
+  shippingProvidersConfigured: Boolean(process.env.SHIPPING_PROVIDERS_JSON)
 }));
 
 app.post('/api/ai/chat', requireAppToken, async (req, res) => {
@@ -48,10 +48,10 @@ app.post('/api/ai/chat', requireAppToken, async (req, res) => {
   }
 });
 
-app.get('/api/shipping/status', requireAppToken, (_req, res) => {
-  const configured = Boolean(process.env.PROZONE_API_BASE_URL && process.env.PROZONE_API_TOKEN);
-  if (!configured) return res.status(503).json({ error: 'courier_not_configured', provider: 'Pro Zone', message: 'يلزم تفعيل وصول API الرسمي من شركة الشحن قبل تشغيل الربط.' });
-  res.status(501).json({ error: 'provider_adapter_pending', provider: 'Pro Zone', message: 'تم تجهيز نقطة الربط الآمنة. يلزم توثيق API الرسمي ونقاطه قبل إرسال أو تتبع الشحنات.' });
+app.get('/api/shipping/providers', requireAppToken, (_req, res) => {
+  let providers = [];
+  try { providers = JSON.parse(process.env.SHIPPING_PROVIDERS_JSON || '[]'); } catch { return res.status(500).json({ error: 'invalid_shipping_config' }); }
+  res.json({ providers: providers.map(p => ({ id: p.id, name: p.name, capabilities: p.capabilities || [], configured: Boolean(p.baseUrl && p.token) })) });
 });
 
 app.use((err, _req, res, _next) => {
