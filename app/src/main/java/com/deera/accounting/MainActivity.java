@@ -1,6 +1,6 @@
 package com.deera.accounting;
 
-import android.app.Activity;
+import android.app.Activity;\nimport android.content.Context;\nimport android.print.PrintManager;\nimport android.print.PrintDocumentAdapter;\nimport android.print.PrintAttributes;
 import android.os.Bundle;
 import android.os.Build;
 import android.content.Intent;
@@ -48,6 +48,24 @@ public class MainActivity extends Activity {
     }
 
     public class AndroidBridge {
+        @JavascriptInterface
+        public void printThermal(String widthMm) {
+            runOnUiThread(() -> {
+                try {
+                    int width = "58".equals(widthMm) ? 58000 : 80000;
+                    PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("Deera-Receipt");
+                    PrintAttributes.MediaSize media = new PrintAttributes.MediaSize("DEERA_ROLL_" + widthMm, "Thermal " + widthMm + " mm", width, 200000);
+                    PrintAttributes attributes = new PrintAttributes.Builder().setMediaSize(media)
+                            .setResolution(new PrintAttributes.Resolution("deera_thermal", "Thermal", 203, 203))
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build();
+                    manager.print("Deera receipt", adapter, attributes);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح خدمة الطباعة: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public boolean saveSecret(String key, String value) {
             if (!"api_token".equals(key) || value == null || value.length() > 2048) return false;
