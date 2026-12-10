@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12382d">
+<meta name="description" content="Deera Accounting - تطبيق محاسبة وفواتير">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Deera Accounting</title>
+<style>
+:root{--green:#12382d;--green2:#1c5945;--gold:#c7a568;--cream:#f5f1e8;--ink:#1f2b26;--muted:#77827b;--line:#e7e3da;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(130deg,#0c2c23,#1b5945);color:#fff;padding:18px 16px 22px;border-radius:0 0 24px 24px;box-shadow:0 5px 18px #102f2425}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:#c7a568;color:#17382d;display:grid;place-items:center;font-size:25px;font-weight:bold}.brand h1{font-size:21px;margin:0}.brand small{color:#e7d8b7}
+main{max-width:760px;margin:auto;padding:15px 14px 92px}.welcome{font-size:14px;color:#e9eee9;margin-top:13px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-3px}.stat,.panel,.tile{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 3px 12px #20352b08}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:8px;color:var(--green)}
+.section-title{font-size:16px;margin:20px 2px 10px;font-weight:bold}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:100px;text-align:right;cursor:pointer;color:var(--ink);font:inherit}.tile .ico{font-size:25px}.tile b{display:block;margin-top:9px}.tile small{color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{border:0;background:none;color:#65736b;font:12px Tahoma;display:grid;gap:4px;justify-items:center;min-width:60px}nav button span{font-size:20px}nav button.active{color:var(--green);font-weight:bold}
+.view{display:none}.view.active{display:block}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:12px;padding:13px 16px;font: bold 14px Tahoma;cursor:pointer}
+button.secondary{background:#fff;color:var(--green);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:14px Tahoma;cursor:pointer}
+button.danger{background:#fff1f0;color:#a22;border:1px solid #f0d4d0;border-radius:10px;padding:8px 10px;font:13px Tahoma}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dcded8;border-radius:11px;background:#fff;font:14px Tahoma;color:var(--ink);margin-top:6px}
+label{display:block;font-size:13px;color:#536158;margin:12px 0 4px} .row{display:flex;gap:9px}.row>*{flex:1;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.itemline{display:grid;grid-template-columns:1fr 75px 95px 28px;gap:6px;align-items:end;margin:8px 0}
+.itemline button{height:42px;border:0;border-radius:9px;background:#fae9e6;color:#a33}
+.invoice-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.muted{color:var(--muted);font-size:12px}.amount{font-weight:bold;color:var(--green)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.brand-preview{border:1px dashed #c9cfc8;border-radius:14px;padding:15px;text-align:center;background:#fbfaf7;margin-top:12px}
+.brand-preview img{max-width:100px;max-height:70px;object-fit:contain}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#183c30;color:#fff;padding:11px 16px;border-radius:12px;display:none;z-index:9;font-size:13px}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(4,1fr)}}
+@media print{body{background:#fff}header,nav,main>.view:not(#printView),#toast,.no-print{display:none!important}#printView{display:block!important}main{padding:0;margin:0}.receipt{width:100%;color:#000;font-family:Tahoma,Arial}.receipt h2{text-align:center;margin:6px}.receipt .center{text-align:center}.receipt table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}.receipt th,.receipt td{border-bottom:1px dashed #999;padding:7px 3px;text-align:right}.receipt .total{font-weight:bold;font-size:16px}.receipt img{max-width:90px;max-height:60px;object-fit:contain}.receipt .foot{text-align:center;margin-top:18px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo" id="headerLogo">د</div><div><h1 id="headerName">Deera</h1><small>ACCOUNTING • SMART BUSINESS</small></div></div>
+ <div class="welcome">إدارة مبيعاتك وفواتيرك من موبايلك</div>
+</header>
+<main>
+<section class="view active" id="homeView">
+ <div class="stats">
+  <div class="stat"><small>إجمالي المبيعات</small><strong id="salesStat">0.00 ج.م</strong></div>
+  <div class="stat"><small>عدد الفواتير</small><strong id="countStat">0</strong></div>
+  <div class="stat"><small>إجمالي التحصيل</small><strong id="paidStat">0.00 ج.م</strong></div>
+  <div class="stat"><small>المتبقي</small><strong id="dueStat">0.00 ج.م</strong></div>
+ </div>
+ <div class="section-title">إدارة النشاط</div>
+ <div class="tiles">
+  <button class="tile" onclick="showView('newView')"><span class="ico">🧾</span><b>فاتورة جديدة</b><small>إنشاء وطباعة إيصال</small></button>
+  <button class="tile" onclick="showView('invoicesView')"><span class="ico">📚</span><b>الفواتير</b><small>عرض وسجل المبيعات</small></button>
+  <button class="tile" onclick="showView('brandView')"><span class="ico">🦌</span><b>هوية الفاتورة</b><small>الشعار وبيانات النشاط</small></button>
+  <button class="tile" onclick="showView('expensesView')"><span class="ico">💸</span><b>المصروفات</b><small>تسجيل مصروفات النشاط</small></button>
+  <button class="tile" onclick="showView('itemsView')"><span class="ico">📦</span><b>الأصناف</b><small>قائمة منتجات وأسعار</small></button>
+  <button class="tile" onclick="backupData()"><span class="ico">💾</span><b>نسخة احتياطية</b><small>تصدير بياناتك</small></button>
+ </div>
+ <div class="section-title">آخر الفواتير</div><div id="recentInvoices"></div>
+</section>
+
+<section class="view" id="newView">
+ <div class="section-title">إنشاء فاتورة بيع</div>
+ <div class="panel">
+  <div class="row"><div><label>اسم العميل</label><input id="customer" placeholder="عميل نقدي"></div><div><label>رقم الهاتف</label><input id="phone" placeholder="اختياري" inputmode="tel"></div></div>
+  <label>الأصناف</label><div id="lines"></div>
+  <button class="secondary" onclick="addLine()">＋ إضافة صنف</button>
+  <div class="row"><div><label>الخصم (ج.م)</label><input id="discount" type="number" min="0" value="0" oninput="calcTotal()"></div><div><label>المدفوع (ج.م)</label><input id="paid" type="number" min="0" value="0" oninput="calcTotal()"></div></div>
+  <label>ملاحظات</label><textarea id="notes" rows="2" placeholder="ملاحظات اختيارية"></textarea>
+  <hr><div class="row"><div>الإجمالي</div><strong class="amount" id="grandTotal">0.00 ج.م</strong></div>
+  <div class="row" style="margin-top:8px"><div>المتبقي</div><strong id="remaining">0.00 ج.م</strong></div>
+  <div class="actions"><button class="primary" onclick="saveInvoice()">حفظ الفاتورة</button><button class="secondary" onclick="resetInvoice()">تفريغ</button></div>
+ </div>
+</section>
+
+<section class="view" id="invoicesView">
+ <div class="section-title">سجل الفواتير</div>
+ <input id="invoiceSearch" placeholder="بحث برقم الفاتورة أو اسم العميل" oninput="renderInvoices()">
+ <div id="invoiceList"></div>
+</section>
+
+<section class="view" id="brandView">
+ <div class="section-title">هوية النشاط والفاتورة</div>
+ <div class="panel">
+  <label>اسم النشاط التجاري</label><input id="bizName" placeholder="اسم الشركة أو المتجر">
+  <label>الشعار (صورة من الموبايل)</label><input id="bizLogo" type="file" accept="image/*">
+  <div class="brand-preview"><img id="logoPreview" alt="معاينة الشعار" style="display:none"><div id="logoPlaceholder">🦌</div><b id="previewName">Deera</b><div class="muted">معاينة رأس الفاتورة</div></div>
+  <label>رقم الهاتف</label><input id="bizPhone" inputmode="tel" placeholder="رقم التواصل">
+  <label>العنوان</label><input id="bizAddress" placeholder="عنوان النشاط">
+  <label>الرقم الضريبي (اختياري)</label><input id="taxNo" placeholder="الرقم الضريبي">
+  <label>عبارة أسفل الفاتورة</label><input id="footerText" placeholder="شكراً لثقتكم بنا">
+  <div class="actions"><button class="primary" onclick="saveBrand()">حفظ الهوية</button><button class="secondary" onclick="previewReceipt()">معاينة فاتورة</button></div>
+  <p class="muted">يمكنك تغيير الشعار واسم النشاط في أي وقت. الفواتير القديمة تحتفظ ببيانات الهوية وقت إصدارها.</p>
+ </div>
+</section>
+
+<section class="view" id="expensesView">
+ <div class="section-title">تسجيل مصروف</div>
+ <div class="panel">
+  <label>بيان المصروف</label><input id="expenseName" placeholder="مثال: إيجار، شحن، مشتريات">
+  <label>المبلغ (ج.م)</label><input id="expenseAmount" type="number" min="0" placeholder="0.00">
+  <label>التاريخ</label><input id="expenseDate" type="date">
+  <button class="primary" style="margin-top:14px" onclick="saveExpense()">حفظ المصروف</button>
+  <hr><div id="expenseList"></div>
+ </div>
+</section>
+
+<section class="view" id="itemsView">
+ <div class="section-title">الأصناف والأسعار</div>
+ <div class="panel">
+  <label>اسم الصنف</label><input id="itemName" placeholder="اسم المنتج">
+  <label>سعر البيع (ج.م)</label><input id="itemPrice" type="number" min="0" placeholder="0.00">
+  <button class="primary" style="margin-top:14px" onclick="saveItem()">إضافة الصنف</button>
+  <hr><div id="itemList"></div>
+ </div>
+</section>
+
+<section class="view" id="printView"><div id="receiptOutput"></div><div class="actions no-print"><button class="primary" onclick="window.print()">طباعة الإيصال</button><button class="secondary" onclick="showView('invoicesView')">رجوع</button></div></section>
+</main>
+<nav>
+ <button class="active" data-view="homeView" onclick="showView('homeView')"><span>⌂</span>الرئيسية</button>
+ <button data-view="newView" onclick="showView('newView')"><span>＋</span>فاتورة</button>
+ <button data-view="invoicesView" onclick="showView('invoicesView')"><span>▤</span>الفواتير</button>
+ <button data-view="brandView" onclick="showView('brandView')"><span>⚙</span>الإعدادات</button>
+</nav>
+<div id="toast"></div>
+<script>
+const KEY='deera_v1';
+let data={brand:{name:'Deera',phone:'',address:'',taxNo:'',footer:'شكراً لثقتكم بنا',logo:''},invoices:[],expenses:[],items:[]};
+let currentReceipt=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)data={...data,...x,brand:{...data.brand,...(x.brand||{})}}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function money(n){return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ج.م'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2300)}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='newView'&&!document.querySelector('.itemline'))addLine();if(id==='brandView')fillBrand();if(id==='invoicesView')renderInvoices();if(id==='expensesView')renderExpenses();if(id==='itemsView')renderItems();window.scrollTo(0,0)}
+function renderAll(){document.getElementById('headerName').textContent=data.brand.name||'Deera';document.getElementById('headerLogo').textContent=data.brand.logo?'✓':'د';let total=data.invoices.reduce((s,x)=>s+x.total,0),paid=data.invoices.reduce((s,x)=>s+x.paid,0);document.getElementById('salesStat').textContent=money(total);document.getElementById('countStat').textContent=data.invoices.length;document.getElementById('paidStat').textContent=money(paid);document.getElementById('dueStat').textContent=money(total-paid);document.getElementById('recentInvoices').innerHTML=data.invoices.slice(-3).reverse().map(inv=>invoiceCard(inv)).join('')||'<div class="empty">لا توجد فواتير حتى الآن</div>';renderInvoices();renderExpenses();renderItems()}
+function invoiceCard(inv){return `<div class="invoice-card"><div><b>${esc(inv.no)} • ${esc(inv.customer||'عميل نقدي')}</b><div class="muted">${esc(inv.date)}</div></div><div style="text-align:left"><div class="amount">${money(inv.total)}</div><button class="secondary" style="padding:6px 9px;margin-top:5px" onclick="openReceipt('${inv.id}')">عرض / طباعة</button></div></div>`}
+function addLine(name='',qty=1,price=0){let d=document.createElement('div');d.className='itemline';let opts=data.items.map(i=>`<option value="${esc(i.name)}" data-price="${i.price}">${esc(i.name)}</option>`).join('');d.innerHTML=`<div><label>الصنف</label><input class="ln-name" list="itemOptions" placeholder="اسم الصنف" value="${esc(name)}" oninput="syncLine(this)"></div><div><label>الكمية</label><input class="ln-qty" type="number" min="0.01" step="0.01" value="${qty}" oninput="calcTotal()"></div><div><label>السعر</label><input class="ln-price" type="number" min="0" step="0.01" value="${price}" oninput="calcTotal()"></div><button onclick="this.parentElement.remove();calcTotal()">×</button>`;document.getElementById('lines').appendChild(d);let dl=document.getElementById('itemOptions');if(!dl){dl=document.createElement('datalist');dl.id='itemOptions';document.body.appendChild(dl)}dl.innerHTML=opts;calcTotal()}
+function syncLine(input){let it=data.items.find(x=>x.name===input.value);if(it)input.closest('.itemline').querySelector('.ln-price').value=it.price;calcTotal()}
+function calcTotal(){let sub=[...document.querySelectorAll('.itemline')].reduce((s,l)=>s+(Number(l.querySelector('.ln-qty').value)||0)*(Number(l.querySelector('.ln-price').value)||0),0);let dis=Math.max(0,Number(document.getElementById('discount').value)||0),total=Math.max(0,sub-dis),paid=Math.max(0,Number(document.getElementById('paid').value)||0);document.getElementById('grandTotal').textContent=money(total);document.getElementById('remaining').textContent=money(Math.max(0,total-paid))}
+function resetInvoice(){document.getElementById('customer').value='';document.getElementById('phone').value='';document.getElementById('discount').value=0;document.getElementById('paid').value=0;document.getElementById('notes').value='';document.getElementById('lines').innerHTML='';addLine()}
+function saveInvoice(){let lines=[...document.querySelectorAll('.itemline')].map(l=>({name:l.querySelector('.ln-name').value.trim(),qty:Number(l.querySelector('.ln-qty').value)||0,price:Number(l.querySelector('.ln-price').value)||0})).filter(x=>x.name&&x.qty>0);if(!lines.length){toast('أضف صنفاً واحداً على الأقل');return}let sub=lines.reduce((s,x)=>s+x.qty*x.price,0),discount=Math.max(0,Number(document.getElementById('discount').value)||0),total=Math.max(0,sub-discount),paid=Math.min(total,Math.max(0,Number(document.getElementById('paid').value)||0));let seq=(data.invoices.length+1).toString().padStart(6,'0');let inv={id:Date.now().toString(),no:seq,date:new Date().toLocaleString('ar-EG'),customer:document.getElementById('customer').value.trim()||'عميل نقدي',phone:document.getElementById('phone').value,lines,subtotal:sub,discount,total,paid,notes:document.getElementById('notes').value,brand:{...data.brand}};data.invoices.push(inv);persist();resetInvoice();openReceipt(inv.id);toast('تم حفظ الفاتورة')}
+function renderInvoices(){let q=(document.getElementById('invoiceSearch')?.value||'').toLowerCase();let a=data.invoices.filter(x=>(x.no+' '+x.customer).toLowerCase().includes(q)).slice().reverse();let el=document.getElementById('invoiceList');if(el)el.innerHTML=a.map(invoiceCard).join('')||'<div class="empty">لا توجد فواتير مطابقة</div>'}
+function openReceipt(id){let inv=data.invoices.find(x=>x.id===id);if(!inv)return;currentReceipt=inv;document.getElementById('receiptOutput').innerHTML=receiptHTML(inv);showView('printView')}
+function previewReceipt(){let inv={id:'preview',no:'000001',date:new Date().toLocaleString('ar-EG'),customer:'عميل تجريبي',phone:'',lines:[{name:'صنف تجريبي',qty:1,price:100}],subtotal:100,discount:0,total:100,paid:100,notes:'',brand:{...data.brand}};document.getElementById('receiptOutput').innerHTML=receiptHTML(inv);showView('printView')}
+function receiptHTML(inv){let b=inv.brand||data.brand;return `<div class="receipt"><div class="center">${b.logo?`<img src="${b.logo}">`:'<div style="font-size:35px">🦌</div>'}<h2>${esc(b.name||'Deera')}</h2><div>${esc(b.address||'')}</div><div>${esc(b.phone||'')}</div>${b.taxNo?`<div>الرقم الضريبي: ${esc(b.taxNo)}</div>`:''}</div><hr><div>فاتورة رقم: <b>${esc(inv.no)}</b></div><div>التاريخ: ${esc(inv.date)}</div><div>العميل: ${esc(inv.customer)}</div>${inv.phone?`<div>الهاتف: ${esc(inv.phone)}</div>`:''}<table><thead><tr><th>الصنف</th><th>كمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${inv.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join('')}</tbody></table><div>الإجمالي قبل الخصم: ${money(inv.subtotal)}</div><div>الخصم: ${money(inv.discount)}</div><p class="total">الإجمالي المستحق: ${money(inv.total)}</p><div>المدفوع: ${money(inv.paid)}</div><div>المتبقي: ${money(Math.max(0,inv.total-inv.paid))}</div>${inv.notes?`<p>ملاحظات: ${esc(inv.notes)}</p>`:''}<div class="foot">${esc(b.footer||'شكراً لثقتكم بنا')}</div></div>`}
+function fillBrand(){let b=data.brand;['bizName','bizPhone','bizAddress','taxNo','footerText'].forEach((id,i)=>document.getElementById(id).value=[b.name,b.phone,b.address,b.taxNo,b.footer][i]||'');document.getElementById('logoPreview').src=b.logo||'';document.getElementById('logoPreview').style.display=b.logo?'inline-block':'none';document.getElementById('logoPlaceholder').style.display=b.logo?'none':'block';document.getElementById('previewName').textContent=b.name||'Deera'}
+document.getElementById('bizLogo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(f.size>1500000){toast('حجم الشعار كبير؛ اختر صورة أقل من 1.5 ميجابايت');return}let r=new FileReader();r.onload=()=>{data.brand.logo=r.result;fillBrand()};r.readAsDataURL(f)});
+function saveBrand(){data.brand={...data.brand,name:document.getElementById('bizName').value.trim()||'Deera',phone:document.getElementById('bizPhone').value,address:document.getElementById('bizAddress').value,taxNo:document.getElementById('taxNo').value,footer:document.getElementById('footerText').value};persist();fillBrand();toast('تم حفظ هوية الفاتورة')}
+function saveExpense(){let name=document.getElementById('expenseName').value.trim(),amount=Number(document.getElementById('expenseAmount').value);if(!name||amount<=0){toast('أدخل البيان والمبلغ');return}data.expenses.push({name,amount,date:document.getElementById('expenseDate').value||new Date().toISOString().slice(0,10)});persist();document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';toast('تم حفظ المصروف')}
+function renderExpenses(){let e=document.getElementById('expenseList');if(e)e.innerHTML=data.expenses.slice().reverse().map(x=>`<div class="invoice-card"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.date)}</div></div><b>${money(x.amount)}</b></div>`).join('')||'<div class="empty">لا توجد مصروفات</div>'}
+function saveItem(){let name=document.getElementById('itemName').value.trim(),price=Number(document.getElementById('itemPrice').value);if(!name||price<0){toast('أدخل اسم الصنف والسعر');return}data.items.push({name,price});persist();document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';toast('تمت إضافة الصنف')}
+function renderItems(){let e=document.getElementById('itemList');if(e)e.innerHTML=data.items.map((x,i)=>`<div class="invoice-card"><div><b>${esc(x.name)}</b></div><div>${money(x.price)} <button class="danger" onclick="deleteItem(${i})">حذف</button></div></div>`).join('')||'<div class="empty">أضف الأصناف المتكررة لتسهيل إنشاء الفواتير</div>'}
+function deleteItem(i){data.items.splice(i,1);persist()}
+function backupData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deera-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('تم تجهيز النسخة الاحتياطية')}
+load();renderAll();fillBrand();addLine();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
